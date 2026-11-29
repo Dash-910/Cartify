@@ -18,6 +18,13 @@ import com.dash.ecommerce.backend.cart.exception.InsufficientStockException;
 import com.dash.ecommerce.backend.product.exception.ProductNotFoundException;
 import com.dash.ecommerce.backend.productgroup.exception.ProductGroupInUseException;
 import com.dash.ecommerce.backend.productgroup.exception.ProductGroupNotFoundException;
+import com.dash.ecommerce.backend.order.exception.AddressNotFoundException;
+import com.dash.ecommerce.backend.order.exception.EmptyCartException;
+import com.dash.ecommerce.backend.order.exception.OrderNotFoundException;
+import com.dash.ecommerce.backend.order.exception.OrderStockException;
+
+
+
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -118,4 +125,27 @@ public class GlobalExceptionHandler {
     	return Map.of("error", ex.getMessage());
     }
     
+    @ExceptionHandler(AddressNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> AddressNotFoundException(AddressNotFoundException ex){
+    	return Map.of("error", ex.getMessage());
+    }
+    
+    @ExceptionHandler(EmptyCartException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> EmptyCartException(EmptyCartException ex){
+    	return Map.of("error", ex.getMessage());
+    }
+    
+    @ExceptionHandler(OrderNotFoundException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public Map<String, String> OrderNotFoundException(OrderNotFoundException ex){
+    	return Map.of("error", ex.getMessage());
+    }
+    
+    @ExceptionHandler(OrderStockException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public Map<String, String> OrderStockException(OrderStockException ex){
+    	return Map.of("error", ex.getMessage());
+    }
 }

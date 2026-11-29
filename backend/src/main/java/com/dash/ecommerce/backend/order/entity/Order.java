@@ -67,7 +67,7 @@ public class Order {
 	public Order (User user, OrderAddress shippingAddress) {
 		this.user = user;
 		this.shippingAddress = shippingAddress;
-		this.status = OrderStatus.PLACED;
+		this.status = OrderStatus.PENDING_PAYMENT;
 	}
 		
 	public void addItem(OrderItem item) {

@@ -7,6 +7,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -14,6 +15,8 @@ import com.dash.ecommerce.backend.auth.exception.AccessDeniedException;
 import com.dash.ecommerce.backend.cart.entity.Cart;
 import com.dash.ecommerce.backend.cart.entity.CartItem;
 import com.dash.ecommerce.backend.cart.repository.CartRepository;
+import com.dash.ecommerce.backend.notification.event.OrderPlacedEvent;
+import com.dash.ecommerce.backend.notification.event.UserRegisteredEvent;
 import com.dash.ecommerce.backend.order.dto.OrderAddressResponse;
 import com.dash.ecommerce.backend.order.dto.OrderItemResponse;
 import com.dash.ecommerce.backend.order.dto.OrderResponse;
@@ -45,19 +48,22 @@ public class OrderService {
 	private final ProductRepository productRepository;
 	private final AddressRepository addressRepository;
 	private final UserRepository userRepository;
+	private final ApplicationEventPublisher eventPublisher;
 	
 	public OrderService (
 			OrderRepository orderRepository,
 			CartRepository cartRepository,
 			ProductRepository productRepository,
 			AddressRepository addressRepository,
-			UserRepository userRepository
+			UserRepository userRepository,
+			ApplicationEventPublisher eventPublisher
 			) {
 		this.orderRepository = orderRepository;
 		this.cartRepository = cartRepository;
 		this.productRepository = productRepository;
 		this.addressRepository = addressRepository;
 		this.userRepository = userRepository;
+		this.eventPublisher = eventPublisher;
 	}
 	
 	@Transactional 
@@ -119,6 +125,10 @@ public class OrderService {
 		cart.clearItems();
 		
 		log.info("Order placed: orderId={}, userId={}, totalAmount={}", savedOrder.getId(), user.getId(), savedOrder.getTotalAmount());
+		
+		eventPublisher.publishEvent(
+				new OrderPlacedEvent(user.getEmail(),user.getName(), savedOrder.getId(), savedOrder.getTotalAmount(), savedOrder.getStatus().name())
+		);
 		
 		return toResponse(savedOrder);
 	}
